@@ -1,11 +1,11 @@
-# Estándar documental v0.2
+# Estándar documental v0.3
 
 Cada ficha activa es un archivo Markdown bajo conocimiento/fichas, as-is/fichas, to-be/fichas o validacion/registros. Las rutas se organizan por módulo cuando sea útil. El ID es global, estable, independiente de la ruta y no se reutiliza. Formato PREFIJO-0001 o superior; PREFIJO pertenece al catálogo del esquema.
 
 ## Metadatos
 Frontmatter delimitado por tres guiones. Para esta primera versión se exige un objeto JSON válido (subconjunto de YAML 1.2), multilínea o en una línea. Así se obtiene Markdown legible y validación sin dependencias externas. El contrato es esquemas/ficha.schema.json.
 
-Campos obligatorios: id, titulo, tipo, capa, modulo, version, estado, certeza, visibilidad, relaciones. Relación: tipo e id destino; tipos permitidos en esquema. Campos opcionales: evidencias, aprobacion, fuente, decision. Los dos últimos son obligatorios para EVI y DEC respectivamente. Los módulos usan slugs ASCII en minúsculas. El estado documental no equivale a certeza factual.
+Campos obligatorios: id, titulo, tipo, capa, modulo, version, estado, certeza, visibilidad, relaciones. Relación: tipo e id destino; tipos permitidos en esquema. Campos opcionales: evidencias, aprobacion, fuente, decision, revision. Los dos últimos son obligatorios para EVI y DEC respectivamente. Los módulos usan slugs ASCII en minúsculas. El estado documental no equivale a certeza factual.
 
 Capas: conocimiento, as-is, to-be, validacion. En AS-IS, certeza observada requiere una referencia a evidencia. Inferida y no-verificada se declaran explícitamente. En TO-BE, propuesta no es requisito aprobado. La aprobación exige decisión relacionada y registro humano con versión y fecha. Las relaciones no apuntan a IDs inexistentes.
 
@@ -25,8 +25,12 @@ Un escenario puede expresarse inicialmente como Dado/Cuando/Entonces en Markdown
 
 ## Integridad de aprobación
 
-La huella SHA-256 se calcula sobre metadatos canónicos (excepto estado y aprobacion) y cuerpo Markdown normalizado a LF. El vínculo a la decisión se almacena en aprobacion y se genera como relación derivada; no es necesario introducir una referencia pendiente antes de calcular la huella. `npm run huella -- ID` consulta la huella de una ficha válida. El DEC en validacion registra objetivo, version, huella, resultado, actor, fecha, referencia y publicacion (commit de la versión presentada). El estado aprobado exige coincidencia exacta entre ficha, decisión y huella; cualquier modificación del cuerpo o metadatos sustantivos invalida el contrato. La huella no sustituye autenticación humana ni protege contra la alteración coordinada de ficha y decisión: el PR y el historial deben ser revisados por el responsable.
+La huella SHA-256 se calcula sobre metadatos canónicos (excepto estado, aprobacion y revision) y cuerpo Markdown normalizado a LF. El vínculo a la decisión se almacena en aprobacion y se genera como relación derivada; no es necesario introducir una referencia pendiente antes de calcular la huella. `npm run huella -- ID` consulta la huella de una ficha válida. El DEC en validacion registra objetivo, version, huella, resultado, actor, fecha, referencia y publicacion (commit de la versión presentada). El estado aprobado exige coincidencia exacta entre ficha, decisión y huella; cualquier modificación del cuerpo o metadatos sustantivos invalida el contrato. La huella no sustituye autenticación humana ni protege contra la alteración coordinada de ficha y decisión: el PR y el historial deben ser revisados por el responsable.
 
 ## Inventario
 
 La línea base incluye repositorio, commit, alcance, estado (en-construccion o cerrado) y elementos. El cierre exige elementos incluidos y no admite fichas AS-IS de negocio fuera del inventario. El cierre automático no demuestra exhaustividad; ésta exige revisión de todas las fuentes.
+
+## Revisión de caracterización
+
+Toda ficha AS-IS marcada verificada, incluidas las evidencias, requiere el objeto revision con autor, revisor distinto, fecha, huella vigente y referencia autorizada. Se calcula la huella mientras la ficha está en revisión; registrar la revisión y el estado verificado sin modificar el contenido examinado. Los agentes sólo registran identidades y resultados de revisiones efectivamente realizadas. La validación estructural no demuestra que los revisores sean realmente independientes; verificar esa condición en el PR. Los cambios de contenido requieren nueva revisión. La aprobación funcional TO-BE es un proceso distinto.

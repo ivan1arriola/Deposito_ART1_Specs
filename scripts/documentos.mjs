@@ -45,7 +45,7 @@ export function parseFicha(source) {
   return { meta, body: match[2] };
 }
 export function fingerprint(meta,body) {
-  const {estado,aprobacion,...contenido}=meta;
+  const {estado,aprobacion,revision,...contenido}=meta;
   return createHash('sha256').update(json({meta:contenido,body:body.replace(/\r\n/g,'\n')})).digest('hex');
 }
 function validDate(s) {
@@ -102,6 +102,11 @@ export function inspect(root = defaultRoot) {
         if (d.resultado!=='aprobar' && f.relaciones.some(r=>r.tipo==='aprueba')) errors.push(prefix+'decisión no aprobatoria con relación aprueba');
       }
     } else if (f.decision) errors.push(prefix+'registro de decisión sólo en DEC');
+    if (f.estado==='verificado' && f.capa==='as-is') {
+      const r=f.revision;
+      if (!r || r.huella!==f.huella || !validDate(r.fecha) || r.autor.trim().toLowerCase()===r.revisor.trim().toLowerCase()) errors.push(prefix+'falta revisión independiente vinculada al contenido');
+    }
+    if (f.revision && f.capa!=='as-is') errors.push(prefix+'revisión de caracterización sólo en AS-IS');
     if (f.estado==='verificado' && f.capa==='as-is' && f.tipo!=='EVI' && !(f.evidencias??[]).every(id=>fichas.get(id)?.certeza==='observada' && fichas.get(id)?.estado==='verificado')) errors.push(prefix+'evidencias aún no verificadas');
     if (f.capa === 'as-is' && f.certeza === 'observada' && f.tipo !== 'EVI' && !f.evidencias?.length) errors.push(prefix + 'observación sin evidencia');
     if (f.capa === 'as-is' && f.estado === 'verificado' && f.certeza !== 'observada') errors.push(prefix + 'verificación sin observación');
@@ -141,7 +146,7 @@ export function inspect(root = defaultRoot) {
           const f=fichas.get(e.id);
           if (f && (f.tipo!==e.tipo || f.modulo!==e.modulo)) errors.push('Inventario: ficha no coincide ' + e.id);
           const documented=Boolean(f && f.capa==='as-is');
-          const verified=documented && f.estado==='verificado' && f.certeza==='observada' && (f.evidencias??[]).some(id=>{const fuente=fichas.get(id)?.fuente;return fuente?.commit===inv.commit && fuente?.repositorio===inv.repositorio;});
+          const verified=documented && f.estado==='verificado' && f.certeza==='observada' && Boolean(f.revision?.huella===f.huella) && (f.evidencias??[]).some(id=>{const fuente=fichas.get(id)?.fuente;return fuente?.commit===inv.commit && fuente?.repositorio===inv.repositorio;});
           if(documented && f.estado==='verificado' && !verified) errors.push('Inventario: verificación sin evidencia de línea base '+e.id);
           for (const counter of [coverage,coverage.porTipo[e.tipo] ??= {total:0,documentados:0,verificados:0},coverage.porModulo[e.modulo] ??= {total:0,documentados:0,verificados:0}]) {
             counter.total++; counter.documentados+=Number(documented); counter.verificados+=Number(verified);

@@ -9,3 +9,7 @@ Crear ficha AS-IS con visibilidad interna o restringida. En el objeto fuente reg
 [Procedimiento, resultado, versión de la fuente, incertidumbre y limitaciones.]
 
 No marcar verificada sin revisión. Los registros reales permanecen en el entorno autorizado.
+
+## Metadatos de revisión
+
+Al marcar verificada, añadir el objeto `revision` con autor, revisor distinto, fecha, huella del contenido y referencia del examen realizado. Una revisión pendiente o simulada no habilita el estado verificado.

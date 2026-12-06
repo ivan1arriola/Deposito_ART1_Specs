@@ -239,6 +239,39 @@
         "publicacion"
       ],
       "additionalProperties": false
+    },
+    "revision": {
+      "type": "object",
+      "properties": {
+        "autor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revisor": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fecha": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "huella": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "referencia": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "autor",
+        "revisor",
+        "fecha",
+        "huella",
+        "referencia"
+      ],
+      "additionalProperties": false
     }
   },
   "required": [

@@ -101,3 +101,26 @@ test('inventario rechaza verificación de otra línea base',t=>{
   assert.equal(inspect(root).coverage.verificados,0);
   assert.match(inspect(root).errors.join(' '),/sin evidencia de línea base/);
 });
+
+test('verificación independiente exige autores distintos y huella vigente',t=>{
+  const root=fixture(t),body='# Prueba del validador\n';
+  const evidence={...meta,id:'EVI-0001',tipo:'EVI',certeza:'observada',estado:'verificado',fuente:{repositorio:'prueba/repositorio',commit:'a'.repeat(40),ruta:'prueba',localizador:'prueba',metodo:'codigo'}};
+  const rule={...meta,certeza:'observada',estado:'verificado',evidencias:['EVI-0001']};
+  const reviewed=m=>({...m,revision:{autor:'autor-prueba',revisor:'revisor-prueba',fecha:'2026-01-01',huella:fingerprint(m,body),referencia:'revision-prueba'}});
+  write(root,'as-is/fichas/e.md',reviewed(evidence));
+  write(root,'as-is/fichas/r.md',reviewed(rule));
+  assert.deepEqual(inspect(root).errors,[]);
+  const invalid=reviewed(rule);
+  invalid.revision.revisor=' AUTOR-PRUEBA ';
+  write(root,'as-is/fichas/r.md',invalid);
+  assert.match(inspect(root).errors.join(' '),/falta revisión independiente/);
+  write(root,'as-is/fichas/r.md',reviewed(rule));
+  fs.appendFileSync(path.join(root,'as-is/fichas/r.md'),'\nCambio sin revisión');
+  assert.match(inspect(root).errors.join(' '),/falta revisión independiente/);
+});
+test('revisión independiente no sustituye aprobación del cliente',t=>{
+  const root=fixture(t);
+  const req={...meta,id:'REQ-0001',tipo:'REQ',capa:'to-be',certeza:'propuesta',estado:'aprobado'};
+  write(root,'to-be/fichas/r.md',{...req,revision:{autor:'autor',revisor:'revisor',fecha:'2026-01-01',huella:fingerprint(req,'# Prueba del validador\n'),referencia:'revision'}});
+  assert.match(inspect(root).errors.join(' '),/falta aprobación/);
+});

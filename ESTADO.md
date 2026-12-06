@@ -6,7 +6,8 @@ Fase 0: propuesta preparada para revisión técnica. Las casillas no representan
 - [x] Instrucciones para agentes y procedimiento de extracción.
 - [x] Plantillas, esquemas, generador de índices y controles iniciales.
 - [x] CI inicial confirmado: PR #1, ejecución 47683444475, pruebas, validación e índices exitosos.
-- [ ] Confirmar CI de endurecimiento de trazabilidad y cobertura.
+- [x] CI del PR #2 (commit eb6266f, ejecución 47683832363) confirmado exitoso antes de incorporar la revisión de caracterización.
+- [ ] Confirmar CI del nuevo control de revisión independiente.
 - [ ] Auditoría independiente de la fase 0.
 - [ ] Aprobación del responsable y registro de decisiones.
 - [ ] Confirmar visibilidad privada y autorización institucional.
