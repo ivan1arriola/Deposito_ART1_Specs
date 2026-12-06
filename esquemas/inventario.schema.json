@@ -42,7 +42,7 @@
           },
           "modulo": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "localizacion": {
             "type": "string",
@@ -69,12 +69,24 @@
         "additionalProperties": false
       },
       "uniqueItems": true
+    },
+    "repositorio": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "estado": {
+      "enum": [
+        "en-construccion",
+        "cerrado"
+      ]
     }
   },
   "required": [
     "commit",
     "alcance",
-    "elementos"
+    "elementos",
+    "repositorio",
+    "estado"
   ],
   "additionalProperties": false
 }

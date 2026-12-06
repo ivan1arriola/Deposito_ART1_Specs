@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {inspect,parseFicha,validateSchema,traverse,main} from '../scripts/documentos.mjs';
+import {inspect,parseFicha,validateSchema,traverse,main,fingerprint} from '../scripts/documentos.mjs';
 
 const repo=fileURLToPath(new URL('../',import.meta.url));
 const meta={id:'REG-0001',titulo:'Prueba unitaria del validador',tipo:'REG',capa:'as-is',modulo:'prueba',version:'0.1.0',estado:'borrador',certeza:'no-verificada',visibilidad:'interna',relaciones:[]};
@@ -54,10 +54,50 @@ test('recorrido transitivo y reverso tolera ciclos',()=>{
 test('inventario cuenta elementos pendientes y requiere motivo de exclusión',t=>{
   const root=fixture(t);write(root,'as-is/fichas/a.md',meta);
   const dir=path.join(root,'as-is/inventario');fs.mkdirSync(dir,{recursive:true});
-  fs.writeFileSync(path.join(dir,'linea-base.json'),JSON.stringify({commit:'a'.repeat(40),alcance:'prueba unitaria',elementos:[
+  fs.writeFileSync(path.join(dir,'linea-base.json'),JSON.stringify({commit:'a'.repeat(40),repositorio:'prueba/repositorio',estado:'en-construccion',alcance:'prueba unitaria',elementos:[
     {id:'REG-0001',tipo:'REG',modulo:'prueba',localizacion:'test',estado:'incluido'},
     {id:'PAG-0002',tipo:'PAG',modulo:'prueba',localizacion:'test',estado:'incluido'},
     {id:'PAG-0003',tipo:'PAG',modulo:'prueba',localizacion:'test',estado:'excluido'}
   ]}));
   const r=inspect(root);assert.equal(r.coverage.total,2);assert.equal(r.coverage.documentados,1);assert.equal(r.coverage.verificados,0);assert.match(r.errors.join(' '),/exclusión sin motivo/);
+});
+
+test('evidencia estructurada obligatoria y revisión independiente declarada',t=>{
+  const root=fixture(t);
+  write(root,'as-is/fichas/e.md',{...meta,id:'EVI-0001',tipo:'EVI',certeza:'observada'});
+  write(root,'as-is/fichas/r.md',{...meta,certeza:'observada',estado:'verificado',evidencias:['EVI-0001']});
+  assert.match(inspect(root).errors.join(' '),/sin fuente estructurada/);
+  assert.match(inspect(root).errors.join(' '),/evidencias aún no verificadas/);
+});
+test('aprobación ligada a huella exacta y decisión aprobatoria',t=>{
+  const root=fixture(t), body='# Prueba del validador\n';
+  const req={...meta,id:'REQ-0001',tipo:'REQ',capa:'to-be',certeza:'propuesta',estado:'en-revision',relaciones:[{tipo:'depende-de',id:'DEC-0001'}]};
+  const huella=fingerprint(req,body);
+  const d={objetivo:req.id,version:req.version,huella,resultado:'aprobar',actor:'responsable-prueba',fecha:'2026-01-01',referencia:'acta-prueba',publicacion:'b'.repeat(40)};
+  const approval={decision:'DEC-0001',version:req.version,huella,actor:d.actor,fecha:d.fecha};
+  write(root,'validacion/registros/d.md',{...meta,id:'DEC-0001',tipo:'DEC',capa:'validacion',relaciones:[{tipo:'aprueba',id:req.id}],decision:d});
+  const approved={...req,estado:'aprobado',aprobacion:approval};
+  write(root,'to-be/fichas/r.md',approved);
+  assert.deepEqual(inspect(root).errors,[]);
+  write(root,'to-be/fichas/r.md',{...approved,titulo:'Cambio no aprobado'});
+  assert.match(inspect(root).errors.join(' '),/huella/);
+  write(root,'to-be/fichas/r.md',approved);
+  fs.appendFileSync(path.join(root,'to-be/fichas/r.md'),'\nCambio del cuerpo');
+  assert.match(inspect(root).errors.join(' '),/huella/);
+});
+test('inventario cerrado no oculta fichas ni acepta línea base vacía',t=>{
+  const root=fixture(t);write(root,'as-is/fichas/a.md',meta);
+  const dir=path.join(root,'as-is/inventario');fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(path.join(dir,'linea-base.json'),JSON.stringify({commit:'a'.repeat(40),repositorio:'prueba/repositorio',estado:'cerrado',alcance:'prueba unitaria',elementos:[]}));
+  assert.match(inspect(root).errors.join(' '),/sin elementos incluidos/);
+  assert.match(inspect(root).errors.join(' '),/sin inventariar/);
+});
+test('inventario rechaza verificación de otra línea base',t=>{
+  const root=fixture(t);
+  write(root,'as-is/fichas/e.md',{...meta,id:'EVI-0001',tipo:'EVI',certeza:'observada',estado:'verificado',fuente:{repositorio:'prueba/repositorio',commit:'b'.repeat(40),ruta:'prueba',localizador:'prueba',metodo:'codigo'}});
+  write(root,'as-is/fichas/r.md',{...meta,estado:'verificado',certeza:'observada',evidencias:['EVI-0001']});
+  const dir=path.join(root,'as-is/inventario');fs.mkdirSync(dir,{recursive:true});
+  fs.writeFileSync(path.join(dir,'linea-base.json'),JSON.stringify({commit:'a'.repeat(40),repositorio:'prueba/repositorio',estado:'en-construccion',alcance:'prueba unitaria',elementos:[{id:meta.id,tipo:meta.tipo,modulo:meta.modulo,localizacion:'test',estado:'incluido'}]}));
+  assert.equal(inspect(root).coverage.verificados,0);
+  assert.match(inspect(root).errors.join(' '),/sin evidencia de línea base/);
 });

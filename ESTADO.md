@@ -5,7 +5,8 @@ Fase 0: propuesta preparada para revisión técnica. Las casillas no representan
 - [x] Propuesta de constitución, metodología y estándar.
 - [x] Instrucciones para agentes y procedimiento de extracción.
 - [x] Plantillas, esquemas, generador de índices y controles iniciales.
-- [ ] Confirmar ejecución de CI en GitHub y revisar resultados.
+- [x] CI inicial confirmado: PR #1, ejecución 47683444475, pruebas, validación e índices exitosos.
+- [ ] Confirmar CI de endurecimiento de trazabilidad y cobertura.
 - [ ] Auditoría independiente de la fase 0.
 - [ ] Aprobación del responsable y registro de decisiones.
 - [ ] Confirmar visibilidad privada y autorización institucional.

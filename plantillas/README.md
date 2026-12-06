@@ -6,3 +6,5 @@ Copiar la ficha base y completar campos reales. Los marcadores entre corchetes s
 - [Secciones específicas por tipo](secciones-por-tipo.md)
 - [Inventario](inventario.md)
 - [Revisión y decisión](decision.md)
+
+- [Evidencia](evidencia.md)
