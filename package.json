@@ -1,0 +1,17 @@
+{
+  "name": "deposito-art1-specs",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test",
+    "validar": "node scripts/documentos.mjs validar",
+    "generar": "node scripts/documentos.mjs generar",
+    "contexto": "node scripts/documentos.mjs contexto",
+    "impacto": "node scripts/documentos.mjs impacto",
+    "cobertura": "node scripts/documentos.mjs cobertura"
+  }
+}

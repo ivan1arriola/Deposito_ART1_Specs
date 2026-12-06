@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "commit": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{40}$"
+    },
+    "alcance": {
+      "type": "string",
+      "minLength": 1
+    },
+    "elementos": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^(MOD|CON|ENT|PAG|OPE|PRO|REG|CAL|EST|DOC|PER|REQ|ESC|EVI|DEC|NFR|DIS)-[0-9]{4,}$"
+          },
+          "tipo": {
+            "enum": [
+              "MOD",
+              "CON",
+              "ENT",
+              "PAG",
+              "OPE",
+              "PRO",
+              "REG",
+              "CAL",
+              "EST",
+              "DOC",
+              "PER",
+              "REQ",
+              "ESC",
+              "EVI",
+              "DEC",
+              "NFR",
+              "DIS"
+            ]
+          },
+          "modulo": {
+            "type": "string",
+            "minLength": 1
+          },
+          "localizacion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "estado": {
+            "enum": [
+              "incluido",
+              "excluido"
+            ]
+          },
+          "motivo": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "tipo",
+          "modulo",
+          "localizacion",
+          "estado"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "commit",
+    "alcance",
+    "elementos"
+  ],
+  "additionalProperties": false
+}
