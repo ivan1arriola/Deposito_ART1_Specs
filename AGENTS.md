@@ -12,3 +12,5 @@
 10. No modificar un contrato aprobado sin solicitud de cambio, análisis de impacto y nueva revisión. No fusionar automáticamente sin autorización.
 
 Para declarar una ficha AS-IS verificada, registrar revisión de caracterización efectivamente realizada con identidad diferenciada, fecha, huella y referencia. No inventar revisores. Un agente autor no puede autoasignarse una verificación independiente.
+
+Al verificar una ficha que cita evidencias, registrar en revision.evidencias cada ID y huella exacta revisada. No conservar una verificación tras modificar sus evidencias. Las fichas retiradas no cuentan como documentadas.

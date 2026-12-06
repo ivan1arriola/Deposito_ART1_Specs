@@ -1,4 +1,4 @@
-# Estándar documental v0.3
+# Estándar documental v0.4
 
 Cada ficha activa es un archivo Markdown bajo conocimiento/fichas, as-is/fichas, to-be/fichas o validacion/registros. Las rutas se organizan por módulo cuando sea útil. El ID es global, estable, independiente de la ruta y no se reutiliza. Formato PREFIJO-0001 o superior; PREFIJO pertenece al catálogo del esquema.
 
@@ -13,7 +13,7 @@ Capas: conocimiento, as-is, to-be, validacion. En AS-IS, certeza observada requi
 Título; finalidad; alcance; comportamiento o decisión; entradas y salidas; reglas y excepciones; ejemplos verificables cuando disponibles; preguntas abiertas. Aplicar los encabezados pertinentes al tipo. No esconder dudas en una nota técnica. Referenciar reglas compartidas por ID en lugar de copiarlas.
 
 ## Evidencia
-Ficha EVI en AS-IS: repositorio, SHA de commit completo, ruta, símbolo/rango, método de obtención, observación y limitaciones; si procede, ejecución autorizada y resultado. El enlace a un registro restringido debe ser opaco, sin datos personales ni credenciales. La fuente se registra en metadatos estructurados: repositorio, commit, ruta, localizador, metodo y referencia opcional. Para verificar una ficha AS-IS, todas las evidencias citadas deben estar verificadas; para contabilizarla en cobertura debe existir evidencia de la línea base vigente. Una prueba de caracterización debe declarar entradas, salidas y versión; no constituye aprobación de ese comportamiento.
+Ficha EVI en AS-IS: repositorio, SHA de commit completo, ruta, símbolo/rango, método de obtención, observación y limitaciones; si procede, ejecución autorizada y resultado. El enlace a un registro restringido debe ser opaco, sin datos personales ni credenciales. La fuente se registra en metadatos estructurados: repositorio, commit, ruta, localizador, metodo y referencia opcional. Para verificar una ficha AS-IS, todas las evidencias citadas deben estar verificadas; para contabilizarla en cobertura debe existir evidencia de la línea base vigente y ninguna evidencia del repositorio base puede corresponder a otro commit. Una prueba de caracterización debe declarar entradas, salidas y versión; no constituye aprobación de ese comportamiento.
 
 ## Versionado
 Versión X.Y.Z en cada ficha; cambio semántico invalida aprobación vigente, crea nueva decisión y requiere revisión. Git conserva el historial. No duplicar fichas para representar estados: AS-IS y TO-BE son entidades distintas vinculadas mediante deriva-de. Los índices son derivados, no fuente canónica. No publicar evidencia técnica en la vista del cliente.
@@ -29,8 +29,8 @@ La huella SHA-256 se calcula sobre metadatos canónicos (excepto estado, aprobac
 
 ## Inventario
 
-La línea base incluye repositorio, commit, alcance, estado (en-construccion o cerrado) y elementos. El cierre exige elementos incluidos y no admite fichas AS-IS de negocio fuera del inventario. El cierre automático no demuestra exhaustividad; ésta exige revisión de todas las fuentes.
+La línea base incluye repositorio, commit, alcance, estado (en-construccion o cerrado) y elementos. El cierre exige elementos incluidos y no admite fichas AS-IS de negocio fuera del inventario. Las fichas retiradas no cuentan como documentadas y los elementos excluidos no admiten fichas activas. El cierre automático no demuestra exhaustividad; ésta exige revisión de todas las fuentes.
 
 ## Revisión de caracterización
 
-Toda ficha AS-IS marcada verificada, incluidas las evidencias, requiere el objeto revision con autor, revisor distinto, fecha, huella vigente y referencia autorizada. Se calcula la huella mientras la ficha está en revisión; registrar la revisión y el estado verificado sin modificar el contenido examinado. Los agentes sólo registran identidades y resultados de revisiones efectivamente realizadas. La validación estructural no demuestra que los revisores sean realmente independientes; verificar esa condición en el PR. Los cambios de contenido requieren nueva revisión. La aprobación funcional TO-BE es un proceso distinto.
+Toda ficha AS-IS marcada verificada, incluidas las evidencias, requiere el objeto revision con autor, revisor distinto, fecha, huella vigente y referencia autorizada. Se calcula la huella mientras la ficha está en revisión; registrar la revisión y el estado verificado sin modificar el contenido examinado. Los agentes sólo registran identidades y resultados de revisiones efectivamente realizadas. La validación estructural no demuestra que los revisores sean realmente independientes; verificar esa condición en el PR. Los cambios de contenido requieren nueva revisión. El objeto revision incluye además evidencias, una lista de pares id y huella que debe coincidir exactamente con las evidencias citadas; el cambio de una evidencia invalida las revisiones dependientes incluso si se vuelve a verificar esa evidencia. La aprobación funcional TO-BE es un proceso distinto.

@@ -105,6 +105,12 @@ export function inspect(root = defaultRoot) {
     if (f.estado==='verificado' && f.capa==='as-is') {
       const r=f.revision;
       if (!r || r.huella!==f.huella || !validDate(r.fecha) || r.autor.trim().toLowerCase()===r.revisor.trim().toLowerCase()) errors.push(prefix+'falta revisión independiente vinculada al contenido');
+      const expected=new Set(f.evidencias??[]), snapshots=r?.evidencias??[], seenSnapshots=new Set();
+      for(const e of snapshots) {
+        if(seenSnapshots.has(e.id)||!expected.has(e.id)||fichas.get(e.id)?.huella!==e.huella) errors.push(prefix+'huella de evidencia no vigente '+e.id);
+        seenSnapshots.add(e.id);
+      }
+      if(expected.size!==seenSnapshots.size||[...expected].some(id=>!seenSnapshots.has(id))) errors.push(prefix+'faltan huellas de evidencias revisadas');
     }
     if (f.revision && f.capa!=='as-is') errors.push(prefix+'revisión de caracterización sólo en AS-IS');
     if (f.estado==='verificado' && f.capa==='as-is' && f.tipo!=='EVI' && !(f.evidencias??[]).every(id=>fichas.get(id)?.certeza==='observada' && fichas.get(id)?.estado==='verificado')) errors.push(prefix+'evidencias aún no verificadas');
@@ -141,18 +147,19 @@ export function inspect(root = defaultRoot) {
           if (e.estado === 'excluido') {
             coverage.excluidos++;
             if (!e.motivo?.trim()) errors.push('Inventario: exclusión sin motivo ' + e.id);
+            if (fichas.get(e.id)?.capa==='as-is' && fichas.get(e.id)?.estado!=='retirado') errors.push('Inventario: ficha activa para elemento excluido '+e.id);
             continue;
           }
           const f=fichas.get(e.id);
           if (f && (f.tipo!==e.tipo || f.modulo!==e.modulo)) errors.push('Inventario: ficha no coincide ' + e.id);
-          const documented=Boolean(f && f.capa==='as-is');
-          const verified=documented && f.estado==='verificado' && f.certeza==='observada' && Boolean(f.revision?.huella===f.huella) && (f.evidencias??[]).some(id=>{const fuente=fichas.get(id)?.fuente;return fuente?.commit===inv.commit && fuente?.repositorio===inv.repositorio;});
+          const documented=Boolean(f && f.capa==='as-is' && f.estado!=='retirado');
+          const verified=documented && f.estado==='verificado' && f.certeza==='observada' && Boolean(f.revision?.huella===f.huella) && (f.evidencias??[]).some(id=>{const fuente=fichas.get(id)?.fuente;return fuente?.commit===inv.commit && fuente?.repositorio===inv.repositorio;}) && (f.evidencias??[]).every(id=>{const fuente=fichas.get(id)?.fuente;return fuente?.repositorio!==inv.repositorio || fuente?.commit===inv.commit;});
           if(documented && f.estado==='verificado' && !verified) errors.push('Inventario: verificación sin evidencia de línea base '+e.id);
           for (const counter of [coverage,coverage.porTipo[e.tipo] ??= {total:0,documentados:0,verificados:0},coverage.porModulo[e.modulo] ??= {total:0,documentados:0,verificados:0}]) {
             counter.total++; counter.documentados+=Number(documented); counter.verificados+=Number(verified);
           }
         }
-        coverage.sinInventariar=[...fichas.values()].filter(f=>f.capa==='as-is'&&!['EVI','DIS'].includes(f.tipo)&&!seen.has(f.id)).map(f=>f.id).sort();
+        coverage.sinInventariar=[...fichas.values()].filter(f=>f.capa==='as-is'&&f.estado!=='retirado'&&!['EVI','DIS'].includes(f.tipo)&&!seen.has(f.id)).map(f=>f.id).sort();
         if(inv.estado==='cerrado'&&coverage.sinInventariar.length) errors.push('Inventario cerrado con fichas sin inventariar: '+coverage.sinInventariar.join(', '));
       }
     } catch(e) { errors.push('Inventario: '+e.message); }

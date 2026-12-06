@@ -106,7 +106,7 @@ test('verificación independiente exige autores distintos y huella vigente',t=>{
   const root=fixture(t),body='# Prueba del validador\n';
   const evidence={...meta,id:'EVI-0001',tipo:'EVI',certeza:'observada',estado:'verificado',fuente:{repositorio:'prueba/repositorio',commit:'a'.repeat(40),ruta:'prueba',localizador:'prueba',metodo:'codigo'}};
   const rule={...meta,certeza:'observada',estado:'verificado',evidencias:['EVI-0001']};
-  const reviewed=m=>({...m,revision:{autor:'autor-prueba',revisor:'revisor-prueba',fecha:'2026-01-01',huella:fingerprint(m,body),referencia:'revision-prueba'}});
+  const reviewed=m=>({...m,revision:{autor:'autor-prueba',revisor:'revisor-prueba',fecha:'2026-01-01',huella:fingerprint(m,body),referencia:'revision-prueba',evidencias:(m.evidencias??[]).map(id=>({id,huella:fingerprint(evidence,body)}))}});
   write(root,'as-is/fichas/e.md',reviewed(evidence));
   write(root,'as-is/fichas/r.md',reviewed(rule));
   assert.deepEqual(inspect(root).errors,[]);
@@ -123,4 +123,28 @@ test('revisión independiente no sustituye aprobación del cliente',t=>{
   const req={...meta,id:'REQ-0001',tipo:'REQ',capa:'to-be',certeza:'propuesta',estado:'aprobado'};
   write(root,'to-be/fichas/r.md',{...req,revision:{autor:'autor',revisor:'revisor',fecha:'2026-01-01',huella:fingerprint(req,'# Prueba del validador\n'),referencia:'revision'}});
   assert.match(inspect(root).errors.join(' '),/falta aprobación/);
+});
+
+test('una evidencia modificada invalida la revisión dependiente aunque vuelva a verificarse',t=>{
+  const root=fixture(t),body='# Prueba del validador\n';
+  const e={...meta,id:'EVI-0001',tipo:'EVI',certeza:'observada',estado:'verificado',fuente:{repositorio:'prueba/repositorio',commit:'a'.repeat(40),ruta:'prueba',localizador:'prueba',metodo:'codigo'}};
+  const r={...meta,certeza:'observada',estado:'verificado',evidencias:[e.id]};
+  const review=(m,evidencias=[])=>({...m,revision:{autor:'autor',revisor:'revisor',fecha:'2026-01-01',huella:fingerprint(m,body),referencia:'revision',evidencias}});
+  write(root,'as-is/fichas/e.md',review(e));
+  write(root,'as-is/fichas/r.md',review(r,[{id:e.id,huella:fingerprint(e,body)}]));
+  assert.deepEqual(inspect(root).errors,[]);
+  write(root,'as-is/fichas/e.md',review({...e,titulo:'Evidencia corregida'}));
+  assert.match(inspect(root).errors.join(' '),/huella de evidencia no vigente/);
+});
+test('inventario no contabiliza fichas retiradas ni admite fichas activas excluidas',t=>{
+  const root=fixture(t),dir=path.join(root,'as-is/inventario');
+  fs.mkdirSync(dir,{recursive:true});
+  write(root,'as-is/fichas/r.md',{...meta,estado:'retirado'});
+  const inv={commit:'a'.repeat(40),repositorio:'prueba/repositorio',estado:'en-construccion',alcance:'prueba unitaria',elementos:[{id:meta.id,tipo:meta.tipo,modulo:meta.modulo,localizacion:'prueba',estado:'incluido'}]};
+  fs.writeFileSync(path.join(dir,'linea-base.json'),JSON.stringify(inv));
+  assert.equal(inspect(root).coverage.documentados,0);
+  write(root,'as-is/fichas/r.md',meta);
+  inv.elementos[0].estado='excluido';inv.elementos[0].motivo='prueba de exclusión';
+  fs.writeFileSync(path.join(dir,'linea-base.json'),JSON.stringify(inv));
+  assert.match(inspect(root).errors.join(' '),/ficha activa para elemento excluido/);
 });

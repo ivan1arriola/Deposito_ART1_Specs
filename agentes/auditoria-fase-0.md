@@ -18,3 +18,5 @@ Registrar el resultado real en PR o informe de revisión: commit, ejecutor, fech
 ## Entrada a fase 1
 
 No iniciar extracción de contenido institucional sin confirmar repositorio privado, autorización y fuentes permitidas. Fijar commit de la V1; crear inventario en construcción, con método de enumeración y alcance. Trabajar exclusivamente en modo de lectura sobre V1 y datos autorizados. Identificar primero módulos, rutas, vistas internas, operaciones, entidades, cálculos, reglas, informes y permisos; no inventar elementos ni cerrar inventario sin reconciliación independiente.
+
+Comprobar adicionalmente que una evidencia revisada de nuevo tras un cambio invalida la revisión previa de la ficha dependiente; que una ficha retirada no incrementa cobertura y que las exclusiones no ocultan fichas activas.

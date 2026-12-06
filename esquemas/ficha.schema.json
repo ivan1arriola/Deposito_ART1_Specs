@@ -262,6 +262,28 @@
         "referencia": {
           "type": "string",
           "minLength": 1
+        },
+        "evidencias": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^EVI-[0-9]{4,}$"
+              },
+              "huella": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}$"
+              }
+            },
+            "required": [
+              "id",
+              "huella"
+            ],
+            "additionalProperties": false
+          },
+          "uniqueItems": true
         }
       },
       "required": [
