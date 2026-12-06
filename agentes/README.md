@@ -7,3 +7,8 @@ Lee AGENTS.md y ESTADO.md. Identifica el siguiente elemento pendiente dentro del
 
 ## Verificación independiente
 Recibe ID y línea base, no la conclusión como premisa. Reconstruye el comportamiento desde las fuentes, compara casos normales y límites, documenta contradicciones y nivel de certeza. Devuelve veredicto motivado. No marques aprobación funcional.
+
+## Fases 0 y 1
+
+- [Resultado de auditoría de fase 0](resultado-auditoria-fase-0.md)
+- [Plan operativo de fase 1](plan-fase-1.md)

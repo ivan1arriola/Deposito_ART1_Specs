@@ -14,4 +14,6 @@ No marcar verificada sin revisión. Los registros reales permanecen en el entorn
 
 Al marcar verificada, añadir el objeto `revision` con autor, revisor distinto, fecha, huella del contenido y referencia del examen realizado. Una revisión pendiente o simulada no habilita el estado verificado.
 
+Cada EVI registra una fuente directa. Para enlazar otras EVI, usar `relaciones`.
+
 Las fichas que citan esta evidencia deben registrar su huella en `revision.evidencias`. Una corrección de la evidencia requiere revisar de nuevo las fichas dependientes.

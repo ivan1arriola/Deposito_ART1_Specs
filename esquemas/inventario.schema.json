@@ -17,7 +17,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^(MOD|CON|ENT|PAG|OPE|PRO|REG|CAL|EST|DOC|PER|REQ|ESC|EVI|DEC|NFR|DIS)-[0-9]{4,}$"
+            "pattern": "^(MOD|CON|ENT|PAG|OPE|PRO|REG|CAL|EST|DOC|PER|REQ|ESC|NFR)-[0-9]{4,}$"
           },
           "tipo": {
             "enum": [
@@ -34,9 +34,7 @@
               "PER",
               "REQ",
               "ESC",
-              "EVI",
-              "DEC",
-              "NFR",
+                  "NFR",
               "DIS"
             ]
           },

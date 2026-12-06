@@ -8,7 +8,7 @@
 6. Escribir fichas autónomas y claras para el cliente. Separar evidencia técnica del contenido publicable; no duplicar reglas ni cálculos.
 7. No leer ni copiar datos de producción sin autorización, no exponer datos personales, inventario operativo, credenciales ni capturas sensibles a servicios no aprobados o Git público. No sustituir datos reales por datos inventados para afirmar verificación.
 8. Mantener IDs, relaciones y estados conforme al estándar. No declarar aprobaciones humanas ni resultados de pruebas no obtenidos.
-9. Ejecutar npm test, npm run validar y npm run generar. Reportar comandos, resultados, lagunas y cambios. No ignorar fallos.
+9. Ejecutar npm test, npm run validar, npm run generar y npm run cobertura. Reportar comandos, resultados, lagunas y cambios. No ignorar fallos.
 10. No modificar un contrato aprobado sin solicitud de cambio, análisis de impacto y nueva revisión. No fusionar automáticamente sin autorización.
 
 Para declarar una ficha AS-IS verificada, registrar revisión de caracterización efectivamente realizada con identidad diferenciada, fecha, huella y referencia. No inventar revisores. Un agente autor no puede autoasignarse una verificación independiente.

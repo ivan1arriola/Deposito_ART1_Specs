@@ -148,3 +148,99 @@ test('inventario no contabiliza fichas retiradas ni admite fichas activas exclui
   fs.writeFileSync(path.join(dir,'linea-base.json'),JSON.stringify(inv));
   assert.match(inspect(root).errors.join(' '),/ficha activa para elemento excluido/);
 });
+
+test('las decisiones no aprobatorias son trazables y una relación aprueba no puede atribuir otra decisión', t => {
+  const root = fixture(t);
+  const body = '# Prueba del validador\n';
+  const req = {...meta, id:'REQ-0001', tipo:'REQ', capa:'to-be', certeza:'propuesta', estado:'en-revision'};
+  const otro = {...req, id:'REQ-0002'};
+  const decision = {
+    objetivo:req.id, version:req.version, huella:fingerprint(req,body),
+    resultado:'solicitar-cambios', actor:'actor-prueba', fecha:'2026-01-01',
+    referencia:'acta-prueba', publicacion:'b'.repeat(40)
+  };
+  const registro = {...meta, id:'DEC-0001', tipo:'DEC', capa:'validacion', decision};
+  write(root,'to-be/fichas/r.md',req);
+  write(root,'to-be/fichas/otro.md',otro);
+  write(root,'validacion/registros/d.md',registro);
+
+  assert.deepEqual(inspect(root).errors,[]);
+  const salida = t.mock.method(console,'log',() => {});
+  const ruta = path.join(root,'to-be/fichas/r.md');
+  const contenido = fs.readFileSync(ruta,'utf8');
+  assert.equal(main(['contexto',registro.id],root),0);
+  assert.deepEqual(JSON.parse(salida.mock.calls[0].arguments[0]).fichas.map(f => f.id),[registro.id, req.id]);
+  assert.equal(main(['impacto',req.id],root),0);
+  assert.deepEqual(JSON.parse(salida.mock.calls[1].arguments[0]).fichas.map(f => f.id),[registro.id, req.id]);
+  assert.equal(fs.readFileSync(ruta,'utf8'),contenido);
+
+  write(root,'validacion/registros/d.md',{...registro,relaciones:[{tipo:'aprueba',id:req.id}]});
+  const aprobacion = {decision:registro.id, version:req.version, huella:decision.huella, actor:decision.actor, fecha:decision.fecha};
+  write(root,'to-be/fichas/r.md',{...req,estado:'aprobado',aprobacion});
+  const rechazo = inspect(root).errors.join('\n');
+  assert.match(rechazo,/relación aprueba fuera/);
+  assert.match(rechazo,/falta aprobación/);
+
+  const aprobatoria = {...registro,decision:{...decision,resultado:'aprobar'},relaciones:[{tipo:'aprueba',id:req.id}]};
+  write(root,'validacion/registros/d.md',{...aprobatoria,relaciones:[...aprobatoria.relaciones,{tipo:'aprueba',id:otro.id}]});
+  assert.match(inspect(root).errors.join('\n'),/relación aprueba fuera/);
+  write(root,'validacion/registros/d.md',{...aprobatoria,estado:'retirado'});
+  assert.match(inspect(root).errors.join('\n'),/falta aprobación/);
+  write(root,'validacion/registros/d.md',aprobatoria);
+  write(root,'to-be/fichas/otro.md',{...otro,relaciones:[{tipo:'aprueba',id:req.id}]});
+  assert.match(inspect(root).errors.join('\n'),/relación aprueba fuera/);
+});
+
+test('una evidencia registra su propia fuente y vincula otras mediante relaciones', t => {
+  const root = fixture(t);
+  const fuente = {repositorio:'prueba/repositorio',commit:'a'.repeat(40),ruta:'prueba',localizador:'prueba',metodo:'codigo'};
+  const evidencia = {...meta,id:'EVI-0001',tipo:'EVI',fuente};
+  const segunda = {...evidencia,id:'EVI-0002'};
+  write(root,'as-is/fichas/e.md',evidencia);
+  write(root,'as-is/fichas/otra.md',{...segunda,evidencias:[evidencia.id]});
+  assert.match(inspect(root).errors.join('\n'),/fuente directa/);
+  write(root,'as-is/fichas/otra.md',{...segunda,relaciones:[{tipo:'depende-de',id:evidencia.id}]});
+  assert.deepEqual(inspect(root).errors,[]);
+});
+
+test('cobertura exige evidencia del commit vigente y distingue fichas pendientes por estado', t => {
+  const root = fixture(t);
+  const dir = path.join(root,'as-is/inventario');
+  fs.mkdirSync(dir,{recursive:true});
+  const commit = 'a'.repeat(40);
+  const repo = 'prueba/repositorio';
+  const elemento = {id:meta.id,tipo:meta.tipo,modulo:meta.modulo,localizacion:'prueba',estado:'incluido'};
+  const pendiente = {...elemento,id:'REG-0002'};
+  const inventario = {commit,repositorio:repo,estado:'cerrado',alcance:'prueba',elementos:[elemento,pendiente]};
+  const guardar = () => fs.writeFileSync(path.join(dir,'linea-base.json'),JSON.stringify(inventario));
+  guardar();
+
+  const body = '# Prueba del validador\n';
+  const revisar = (ficha,evidencias=[]) => ({
+    ...ficha,revision:{autor:'autor',revisor:'revisor',fecha:'2026-01-01',
+      huella:fingerprint(ficha,body),referencia:'revision',evidencias}
+  });
+  const observada = {...meta,estado:'verificado',certeza:'observada'};
+  const vigente = {...observada,id:'EVI-0001',tipo:'EVI',fuente:{repositorio:repo,commit,ruta:'prueba',localizador:'prueba',metodo:'codigo'}};
+  const anterior = {...vigente,id:'EVI-0002',fuente:{...vigente.fuente,repositorio:'PRUEBA/Repositorio',commit:'b'.repeat(40)}};
+  const escribirRegla = evidencias => write(root,'as-is/fichas/r.md',revisar(
+    {...observada,evidencias:evidencias.map(e => e.id)},
+    evidencias.map(e => ({id:e.id,huella:fingerprint(e,body)}))
+  ));
+  write(root,'as-is/fichas/e.md',revisar(vigente));
+  write(root,'as-is/fichas/otra.md',revisar(anterior));
+  escribirRegla([vigente,anterior]);
+  assert.deepEqual(inspect(root).errors,['Inventario: verificación sin evidencia de línea base REG-0001']);
+
+  escribirRegla([vigente]);
+  const resultado = inspect(root);
+  assert.deepEqual(resultado.errors,[]);
+  assert.deepEqual(resultado.coverage.porEstado.verificado,{total:1,documentados:1,verificados:1});
+  assert.deepEqual(resultado.coverage.porEstado['sin-ficha'],{total:1,documentados:0,verificados:0});
+
+  write(root,'to-be/fichas/r.md',{...meta,id:pendiente.id,capa:'to-be',certeza:'propuesta'});
+  assert.match(inspect(root).errors.join('\n'),/ficha no coincide REG-0002/);
+  inventario.elementos.push({...elemento,id:vigente.id,tipo:'EVI'});
+  guardar();
+  assert.match(inspect(root).errors.join('\n'),/inventario\.elementos\[2\]/);
+});

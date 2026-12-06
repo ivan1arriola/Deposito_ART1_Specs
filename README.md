@@ -2,7 +2,7 @@
 
 Repositorio documental independiente de la aplicación. Su finalidad es reconstruir el comportamiento existente, validarlo con el cliente y definir el contrato funcional de una futura implementación.
 
-**Estado: fase 0, propuesta fundacional en revisión.** No contiene todavía especificaciones verificadas de la aplicación ni registros operativos.
+**Estado: fase 0, auditoría técnica documentada y aceptación pendiente.** No contiene todavía especificaciones verificadas de la aplicación ni registros operativos.
 
 ## Empezar
 - [Estado y próximos pasos](ESTADO.md).
@@ -18,6 +18,8 @@ Requiere Node.js 22 o superior. Sin dependencias externas.
 npm test
 npm run validar
 npm run generar
+npm run cobertura
+npm run huella -- ID
 npm run contexto -- ID
 npm run impacto -- ID
 ```
