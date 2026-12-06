@@ -25,11 +25,13 @@
 | `node --test --experimental-test-isolation=none`, Node 22.23.5 | 19 casos exitosos, código 0. |
 | `npm run validar`, `npm run generar`, `npm run cobertura`, Node 22.23.5 | Código 0 en los tres comandos. Validación de 0 fichas activas, cobertura `sin-linea-base` con totales desconocidos e índices idénticos en dos generaciones sucesivas, comprobados con SHA-256. |
 | `git diff --check` | Código 0. |
+| Enlaces relativos | 30 archivos Markdown revisados, 0 destinos ausentes. |
+| GitHub Actions sobre las correcciones `6ebf37d` | [Ejecución 47685045829](https://github.com/ivan1arriola/Deposito_ART1_Specs/actions/runs/47685045829), exitosa. El log confirma 19 de 19 pruebas, validación, generación y cobertura. |
 
 Los casos técnicos comprueban IDs duplicados, relaciones rotas, fuente obligatoria, revisión sin huella y por el autor, cambios en una ficha aprobada, rechazo de una decisión no aprobatoria, evidencia de otro commit, cierre vacío, retiro, exclusión y navegación por dependencias. Se ejecutan con archivos temporales del validador.
 
 ## Dictamen y decisiones pendientes
 
-Los hallazgos reproducidos quedaron corregidos y los controles locales permiten recomendar la integración una vez verificado el CI de la revisión final. El [PR #2](https://github.com/ivan1arriola/Deposito_ART1_Specs/pull/2/checks) mantiene trazabilidad del resultado remoto por commit.
+Los hallazgos reproducidos quedaron corregidos y los controles locales y el CI de las correcciones respaldan la recomendación técnica de integrar. El [PR #2](https://github.com/ivan1arriola/Deposito_ART1_Specs/pull/2/checks) mantiene trazabilidad del resultado remoto por commit.
 
 La automatización comprueba la consistencia de lo declarado. La identidad y autorización de los revisores y responsables, la autenticidad de evidencia y decisiones, la clasificación de la información y la exhaustividad del inventario requieren intervención humana. El responsable debe aceptar la metodología y autorizar la integración. Para iniciar extracción institucional, debe confirmar privacidad y autorizar fuentes, alcance y tratamiento. El [plan de fase 1](plan-fase-1.md) registra los pasos posteriores.
