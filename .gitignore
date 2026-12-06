@@ -1,0 +1,9 @@
+node_modules/
+generado/
+.env
+.env.*
+*.sqlite
+*.db
+*.dump
+*.sql
+coverage/

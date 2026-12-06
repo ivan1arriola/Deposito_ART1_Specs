@@ -1,0 +1,16 @@
+# Estado de trabajo
+
+Fase 0: propuesta preparada para revisión técnica. Las casillas no representan aprobaciones.
+
+- [x] Propuesta de constitución, metodología y estándar.
+- [x] Instrucciones para agentes y procedimiento de extracción.
+- [x] Plantillas, esquemas, generador de índices y controles iniciales.
+- [ ] Confirmar ejecución de CI en GitHub y revisar resultados.
+- [ ] Auditoría independiente de la fase 0.
+- [ ] Aprobación del responsable y registro de decisiones.
+- [ ] Confirmar visibilidad privada y autorización institucional.
+- [ ] Fijar una línea base de la aplicación con commit y alcance.
+- [ ] Fase 1: inventario real, sin implementar cambios.
+- [ ] Piloto de documentación y revisión con el cliente.
+
+No declarar la fase 0 concluida mientras haya controles requeridos pendientes. El siguiente agente debe leer AGENTS.md, este archivo y el PR activo antes de continuar. No añadir evidencias operativas a una rama pública.

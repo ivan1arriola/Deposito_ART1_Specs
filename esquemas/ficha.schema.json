@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Ficha documental",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^(MOD|CON|ENT|PAG|OPE|PRO|REG|CAL|EST|DOC|PER|REQ|ESC|EVI|DEC|NFR|DIS)-[0-9]{4,}$"
+    },
+    "titulo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tipo": {
+      "enum": [
+        "MOD",
+        "CON",
+        "ENT",
+        "PAG",
+        "OPE",
+        "PRO",
+        "REG",
+        "CAL",
+        "EST",
+        "DOC",
+        "PER",
+        "REQ",
+        "ESC",
+        "EVI",
+        "DEC",
+        "NFR",
+        "DIS"
+      ]
+    },
+    "capa": {
+      "enum": [
+        "conocimiento",
+        "as-is",
+        "to-be",
+        "validacion"
+      ]
+    },
+    "modulo": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+    },
+    "estado": {
+      "enum": [
+        "borrador",
+        "verificado",
+        "en-revision",
+        "aprobado",
+        "implementado",
+        "validado",
+        "retirado"
+      ]
+    },
+    "certeza": {
+      "enum": [
+        "observada",
+        "inferida",
+        "no-verificada",
+        "propuesta"
+      ]
+    },
+    "visibilidad": {
+      "enum": [
+        "cliente",
+        "interna",
+        "restringida"
+      ]
+    },
+    "relaciones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "enum": [
+              "depende-de",
+              "deriva-de",
+              "usa",
+              "describe",
+              "verifica",
+              "afecta",
+              "aprueba",
+              "evidencia-de",
+              "contradice"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^(MOD|CON|ENT|PAG|OPE|PRO|REG|CAL|EST|DOC|PER|REQ|ESC|EVI|DEC|NFR|DIS)-[0-9]{4,}$"
+          }
+        },
+        "required": [
+          "tipo",
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "uniqueItems": true
+    },
+    "evidencias": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^EVI-[0-9]{4,}$"
+      },
+      "uniqueItems": true
+    },
+    "aprobacion": {
+      "type": "object",
+      "properties": {
+        "decision": {
+          "type": "string",
+          "pattern": "^DEC-[0-9]{4,}$"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$"
+        },
+        "fecha": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "actor": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "decision",
+        "version",
+        "fecha",
+        "actor"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "titulo",
+    "tipo",
+    "capa",
+    "modulo",
+    "version",
+    "estado",
+    "certeza",
+    "visibilidad",
+    "relaciones"
+  ],
+  "additionalProperties": false
+}
