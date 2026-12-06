@@ -2,7 +2,7 @@
 
 Repositorio documental independiente de la aplicación. Su finalidad es reconstruir el comportamiento existente, validarlo con el cliente y definir el contrato funcional de una futura implementación.
 
-**Estado: fase 0, auditoría técnica documentada y aceptación pendiente.** No contiene todavía especificaciones verificadas de la aplicación ni registros operativos.
+**Estado: fase 0 cerrada. Preparación documental de la fase 1.** No contiene todavía especificaciones verificadas de la aplicación ni registros operativos.
 
 ## Empezar
 - [Estado y próximos pasos](ESTADO.md).
