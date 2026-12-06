@@ -12,6 +12,7 @@
     "generar": "node scripts/documentos.mjs generar",
     "contexto": "node scripts/documentos.mjs contexto",
     "impacto": "node scripts/documentos.mjs impacto",
-    "cobertura": "node scripts/documentos.mjs cobertura"
+    "cobertura": "node scripts/documentos.mjs cobertura",
+    "huella": "node scripts/documentos.mjs huella"
   }
 }

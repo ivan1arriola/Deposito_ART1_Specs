@@ -20,4 +20,4 @@ Por cada elemento: asignar ID; localizar evidencia; seguir desde interfaz hasta 
 Trabajar sobre un commit conocido. Reconciliar el inventario al cambiar la línea base; identificar fichas afectadas y revisar su evidencia. Para cambios de TO-BE, analizar impacto, conservar decisiones anteriores y registrar una nueva versión. Nunca editar una aprobación histórica para hacerla coincidir con un cambio posterior.
 
 ## Cobertura
-Denominador: elementos distintos inventariados dentro del alcance de una línea base. Numerador documentado: elementos con ficha. Numerador verificado: elementos con ficha y evidencia revisada. Reportar por tipo, módulo y estado; excluir sólo con justificación. Si no hay inventario, la cobertura es desconocida, no 100%.
+Denominador: elementos distintos inventariados dentro del alcance de una línea base. Numerador documentado: elementos con ficha. Numerador verificado: elementos con ficha verificada y evidencia de la línea base vigente. La comparación del repositorio GitHub ignora mayúsculas y minúsculas. Reportar por tipo, módulo y estado; excluir sólo con justificación. Si no hay inventario, la cobertura es desconocida, no 100%.

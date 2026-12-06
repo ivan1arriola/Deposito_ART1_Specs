@@ -17,7 +17,7 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^(MOD|CON|ENT|PAG|OPE|PRO|REG|CAL|EST|DOC|PER|REQ|ESC|EVI|DEC|NFR|DIS)-[0-9]{4,}$"
+            "pattern": "^(MOD|CON|ENT|PAG|OPE|PRO|REG|CAL|EST|DOC|PER|REQ|ESC|NFR)-[0-9]{4,}$"
           },
           "tipo": {
             "enum": [
@@ -34,15 +34,13 @@
               "PER",
               "REQ",
               "ESC",
-              "EVI",
-              "DEC",
-              "NFR",
+                  "NFR",
               "DIS"
             ]
           },
           "modulo": {
             "type": "string",
-            "minLength": 1
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
           },
           "localizacion": {
             "type": "string",
@@ -69,12 +67,24 @@
         "additionalProperties": false
       },
       "uniqueItems": true
+    },
+    "repositorio": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "estado": {
+      "enum": [
+        "en-construccion",
+        "cerrado"
+      ]
     }
   },
   "required": [
     "commit",
     "alcance",
-    "elementos"
+    "elementos",
+    "repositorio",
+    "estado"
   ],
   "additionalProperties": false
 }
