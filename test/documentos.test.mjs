@@ -71,7 +71,7 @@ test('evidencia estructurada obligatoria y revisión independiente declarada',t=
 });
 test('aprobación ligada a huella exacta y decisión aprobatoria',t=>{
   const root=fixture(t), body='# Prueba del validador\n';
-  const req={...meta,id:'REQ-0001',tipo:'REQ',capa:'to-be',certeza:'propuesta',estado:'en-revision',relaciones:[{tipo:'depende-de',id:'DEC-0001'}]};
+  const req={...meta,id:'REQ-0001',tipo:'REQ',capa:'to-be',certeza:'propuesta',estado:'en-revision',relaciones:[]};
   const huella=fingerprint(req,body);
   const d={objetivo:req.id,version:req.version,huella,resultado:'aprobar',actor:'responsable-prueba',fecha:'2026-01-01',referencia:'acta-prueba',publicacion:'b'.repeat(40)};
   const approval={decision:'DEC-0001',version:req.version,huella,actor:d.actor,fecha:d.fecha};

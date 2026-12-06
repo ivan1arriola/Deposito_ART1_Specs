@@ -25,7 +25,7 @@ Un escenario puede expresarse inicialmente como Dado/Cuando/Entonces en Markdown
 
 ## Integridad de aprobación
 
-La huella SHA-256 se calcula sobre metadatos canónicos (excepto estado y aprobacion) y cuerpo Markdown normalizado a LF. El vínculo al DEC debe estar incluido antes de calcular la huella. `npm run huella -- ID` consulta la huella de una ficha válida. El DEC en validacion registra objetivo, version, huella, resultado, actor, fecha, referencia y publicacion (commit de la versión presentada). El estado aprobado exige coincidencia exacta entre ficha, decisión y huella; cualquier modificación del cuerpo o metadatos sustantivos invalida el contrato. La huella no sustituye autenticación humana ni protege contra la alteración coordinada de ficha y decisión: el PR y el historial deben ser revisados por el responsable.
+La huella SHA-256 se calcula sobre metadatos canónicos (excepto estado y aprobacion) y cuerpo Markdown normalizado a LF. El vínculo a la decisión se almacena en aprobacion y se genera como relación derivada; no es necesario introducir una referencia pendiente antes de calcular la huella. `npm run huella -- ID` consulta la huella de una ficha válida. El DEC en validacion registra objetivo, version, huella, resultado, actor, fecha, referencia y publicacion (commit de la versión presentada). El estado aprobado exige coincidencia exacta entre ficha, decisión y huella; cualquier modificación del cuerpo o metadatos sustantivos invalida el contrato. La huella no sustituye autenticación humana ni protege contra la alteración coordinada de ficha y decisión: el PR y el historial deben ser revisados por el responsable.
 
 ## Inventario
 

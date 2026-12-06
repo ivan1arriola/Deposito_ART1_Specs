@@ -111,9 +111,10 @@ export function inspect(root = defaultRoot) {
       if (!a || a.version !== f.version || a.huella!==f.huella || registro?.tipo!=='DEC' ||
           !d || d.resultado!=='aprobar' || d.objetivo!==f.id || d.version!==f.version || d.huella!==f.huella ||
           d.actor!==a.actor || d.fecha!==a.fecha || !validDate(a.fecha) ||
-          !f.relaciones.some(r=>r.id===a.decision) || !registro.relaciones.some(r=>r.id===f.id && r.tipo==='aprueba')) {
+          !registro.relaciones.some(r=>r.id===f.id && r.tipo==='aprueba')) {
         errors.push(prefix + 'falta aprobación vinculada a esta versión y huella');
       }
+      if (a && registro) edges.push({origen:f.id,destino:a.decision,tipo:'aprobacion'});
       if (f.capa !== 'to-be') errors.push(prefix + 'aprobación funcional sólo en TO-BE');
     } else if (f.aprobacion) errors.push(prefix+'aprobación presente en estado no aprobado');
   }

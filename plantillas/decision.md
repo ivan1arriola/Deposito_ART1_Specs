@@ -13,4 +13,4 @@
 
 No completar con una aprobación supuesta. Convertir a ficha DEC activa siguiendo la ficha base.
 
-El objeto `decision` debe incluir los campos exigidos por el esquema; no modificar una decisión previa para renovar una aprobación. Preparar el vínculo al DEC antes de presentar el contenido definitivo; registrar la decisión en el mismo PR que la aprobación. En caso de revisión aún abierta, mantener el vínculo fuera de la ficha hasta que exista el DEC, o crear un DEC de aclaración que posteriormente permanezca histórico y registrar una nueva decisión de aprobación.
+El objeto `decision` debe incluir los campos exigidos por el esquema; no modificar una decisión previa para renovar una aprobación. Calcular la huella de la ficha en revisión antes de presentarla. Registrar la decisión y, si es aprobatoria, actualizar estado y objeto aprobacion en el mismo PR, sin alterar el contenido revisado. La relación de aprobación se genera automáticamente.
